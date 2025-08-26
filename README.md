@@ -57,19 +57,27 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
-## Deployment
+## Deployment to UAT/PROD
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+- Deployment to UAT is done by merging a PR to develop branch
+- Parameters and secrets are configured from .aws/sparkrock-uat.json and picked up from System Manager and Secrets Manager in aws.
+  
+- Deployment to PROD is done by merging a PR to release branch
+- Parameters and secrets are configured from .aws/sparkrock-prod.json and picked up from System Manager and Secrets Manager in aws.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
+- Following steps happen during deployment:
+- Sets env variables
+- Code checkout
+- Setup Node env
+- npm install
+- npm test
+- configure aws
+- login to ECR
+- Build tag and push a new image to ECR
+- We need to pre-create ECS cluster, service, and task definition which will be used in this step to create ec2 instances or fargate containers based on pushed image in previous step.
+- Deploy and wait for service to be up
+## Rollback
+- Can just deploy previous task definition version from aws or can use previous pushed image to create a new deployment(rollbacked one).
 ## Resources
 
 Check out a few resources that may come in handy when working with NestJS:
